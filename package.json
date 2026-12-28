@@ -1,0 +1,7 @@
+{
+ "name":"cue-golf",
+ "private":true,
+ "type":"module",
+ "scripts":{"build":"node build.mjs","test":"node --test tests/*.mjs","models":"bob eval --scene -q --out assets/club.glb assets/club.pipe"},
+ "devDependencies":{"@fontsource/dm-sans":"6.0.0","three":"0.182.0","esbuild":"0.27.3"}
+}

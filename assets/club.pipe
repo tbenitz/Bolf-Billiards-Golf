@@ -1,0 +1,40 @@
+# Foundry Sporting Co. · parts in metres, Z up
+# Turned legs and sabots of the Monarch table
+leg_walnut = revolve([(0,0),(.082,0),(.091,.012),(.091,.041),(.071,.058),(.068,.07),(.091,.084),(.1,.109),(.093,.13),(.063,.156),(.057,.19),(.062,.253),(.086,.344),(.1,.36),(.1,.374),(.087,.39),(.092,.4),(.117,.413),(.117,.435),(.095,.45),(.095,.59),(0,.59)],segs=24) | smooth()
+leg_brass = cyl(.093,.017,z0=.005,segs=24) + cyl(.104,.012,z0=.363,segs=24) + cyl(.12,.008,z0=.419,segs=24)
+leg_block = box(.24,.24,.14,z0=.47) | bevel(all,.012,segs=2)
+# Apron and cushion for a one metre length of carved rail
+rail_wood = box(1,.161,.092,at=(0,-.115,-.015)) | bevel(horizontal,.011,segs=3)
+rail_nose = extrude2d([(-.057,.038),(-.032,.042),(0,.034),(-.012,.011),(-.038,0),(-.057,0)],1) | move(0,0,-.5) | rot(90,0,90)
+rail_apron = box(1,.125,.153,at=(0,-.12,-.123)) | bevel(horizontal,.013,segs=2)
+rail_inlay = box(1,.008,.004,at=(0,-.17,.031)) + box(1,.007,.004,at=(0,-.069,.031)) + box(1,.004,.008,at=(0,-.184,-.146))
+# Cue built from the tip out to its butt
+cue_tip = cyl(.009,.006,z0=0,segs=16) | bevel(bottom_rim,.002,segs=2)
+cue_ivory = cyl(.009,.042,z0=.006,segs=16)
+cue_ash = cone(.009,.015,.783,z0=.048,segs=20) | smooth()
+cue_fore = cone(.015,.019,.204,z0=.831,segs=20) | smooth()
+cue_leather = cone(.019,.02,.333,z0=1.035,segs=20) | smooth()
+cue_cap = cyl(.020,.088,z0=1.368,segs=20) | bevel(top_rim,.004,segs=2)
+cue_trim = cyl(.0158,.011,z0=.83,segs=20) + cyl(.0197,.009,z0=1.03,segs=20) + cyl(.0205,.01,z0=1.365,segs=20) + cyl(.0205,.006,z0=1.435,segs=20)
+# Magnetic pinball tower
+pin_base = revolve([(0,0),(.09,0),(.095,.008),(.095,.026),(.078,.035),(.074,.101),(0,.101)],segs=32) | smooth()
+pin_band = pipe(.097,.072,.028,z0=.033,segs=32) | bevel(rim,.005,segs=2)
+pin_red = revolve([(0,.061),(.087,.061),(.09,.07),(.086,.098),(.077,.107),(.065,.11),(0,.11)]) | smooth()
+pin_top = cyl(.06,.005,z0=.11) + cyl(.087,.006,z0=.062)
+pin_screw = cyl(.017,.006,z0=.115,segs=6)
+# Chester club stool
+seat_base = revolve([(0,0),(.204,0),(.206,.01),(.194,.024),(.093,.041),(.053,.057),(.038,.097),(.032,.528),(.064,.56),(.079,.611),(.182,.634),(.185,.653),(0,.653)],segs=20) | smooth()
+seat_ring = torus(.155,.011,segs=24,rings=7,at=(0,0,.245)) + cyl(.04,.048,z0=.221,segs=16) + cyl(.009,.3,axis=x,at=(0,0,.245),segs=8) + cyl(.009,.3,axis=y,at=(0,0,.245),segs=8)
+seat_leather = cyl(.191,.098,z0=.652,segs=24) | bevel(rim,.03,segs=3) | smooth()
+seat_edge = torus(.191,.004,segs=24,rings=5,at=(0,0,.707))
+# Ribbed vintage shades
+lamp_shade = revolve([(.024,.245),(.053,.237),(.059,.211),(.076,.205),(.075,.172),(.094,.158),(.13,.124),(.198,.059),(.25,.031),(.25,.015),(.238,.015),(.19,.048),(.077,.15),(.024,.154),(.024,.245)],segs=32) | smooth()
+lamp_rim = cyl(.253,.013,z0=.009,segs=32) + cyl(.08,.014,z0=.17,segs=24) + cyl(.03,.023,z0=.241,segs=16)
+lamp_glow = sphere(.052,segs=16,rings=8,at=(0,0,.015)) + cyl(.24,.008,z0=.001,segs=32)
+# Back bar
+bottle_glass = revolve([(0,0),(.035,0),(.038,.008),(.038,.156),(.035,.17),(.024,.186),(.015,.194),(.012,.251),(.016,.257),(.016,.266),(0,.266)],segs=12) | smooth()
+bottle_label = cyl(.0388,.072,z0=.055,segs=12)
+bottle_foil = cyl(.015,.032,z0=.241,segs=12)
+# Bridge leaves with carved slats
+slat_board = box(.05,.30,.017,z0=0) | bevel(horizontal,.003,segs=2)
+slat_bolt = cyl(.006,.004,at=[(0,-.12,.017),(0,.12,.017)],segs=8)
