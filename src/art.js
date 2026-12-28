@@ -150,7 +150,7 @@ export function batch(g){
  const clusters=new Map(),inverse=g.matrixWorld.clone()
  g.updateWorldMatrix(true,true);inverse.copy(g.matrixWorld).invert()
  g.traverse(o=>{
-  if(!o.isMesh||o.isInstancedMesh||o.material.transparent)return
+  if(!o.isMesh||o.isInstancedMesh||o.material.transparent||o.userData.cord)return
   const key=o.geometry.uuid+o.material.uuid
   if(!clusters.has(key))clusters.set(key,[])
   clusters.get(key).push(o)

@@ -3,6 +3,8 @@ import {venues,rng} from './catalog.js'
 const PI=Math.PI, floor=-.80
 export function buildRoom(root,id,quality,own){
  const [name,,base,accent,lamp,sky,key]=venues[id],rand=rng(name),room=group(root),rig=group(room)
+ // Separate tall scenery so the table view can cut away obstructing props.
+ const ceiling=group(room),bar=group(room)
  const pub=['pub','sports','club','lodge'].includes(key),bright=['mall','club','beach','garden','lodge'].includes(key)
  const brass=gold(),iron=dark(),oak=mat(0xba8b77,.08,.37,tex.wood),warm=flat(lamp),walnut=mat(0xd7bc96,.14,.28,tex.wood)
  const chrome=mat(0xbccbd0,.86,.25),stone=mat(0x635c54),leather=mat(key==='pub'?0x49150d:accent,.11,.36)
@@ -21,7 +23,7 @@ export function buildRoom(root,id,quality,own){
   for(let i=0;i<19;i++)glow(c,rand()*w,rand()*h,210,'#03020a55','#05000900')
   noise(c,w,h,17,rand)
  }))
- tile(rig,mat(0x9e7b6b,.03,key==='suite'?.16:.53,floorMap),0,floor,0,17,14)
+ tile(rig,mat(0x9e7b6b,.03,key==='suite'?.16:.53,floorMap),0,floor,0,19.5,17.4)
  const landscape=own(paint(1536,512,(c,w,h)=>{
   let grad=c.createLinearGradient(0,0,0,h),ss='#'+sky.toString(16).padStart(6,'0')
   grad.addColorStop(0,ss);grad.addColorStop(.59,bright?'#fff1ca':'#ed9074');grad.addColorStop(.8,ss)
@@ -51,14 +53,14 @@ export function buildRoom(root,id,quality,own){
  const wall=mat(base,.06,.73),panels=mat(accent,.27,.45)
  for(let i=0;i<4;i++){
   let g=group(rig);g.rotation.y=i*PI/2
-  let z=i%2?-8.3:-6.68
+  let z=i%2?-9.22:-8.35
   if(!['beach','roof','garden'].includes(key))box(g,wall,0,1.4,z,17,4.5,.16)
   tile(g,flat(0xffffff,landscape),0,1.8,z+.12,16.3,4.9,true)
   box(g,oak,0,-.34,z+.2,16.7,.96,.23)
   box(g,brass,0,.145,z+.2,16.7,.048,.29)
   for(let j=-8;j<=8;j+=2){
    box(g,pub?walnut:iron,j,1.54,z+.23,.082,4.75,.17)
-   if(key==='lodge'||key==='garden'||key==='mall')box(g,iron,j,3.62,0,.08,.092,-2*z)
+   if(i<2&&(key==='lodge'||key==='garden'||key==='mall'))box(ceiling,iron,i%2?0:j,3.62,i%2?j:0,i%2?-2*z:.08,.092,i%2?.08:-2*z)
   }
   if(pub||key==='works'||key==='casino')for(let j=-7;j<=7;j+=2){
    if(i===0&&key!=='pub'||i===1&&j>0)continue
@@ -74,7 +76,7 @@ export function buildRoom(root,id,quality,own){
  function pendant(g,x,z,y=1.14){
   const p=group(g,x,y,z)
   part(p,'lamp_shade',mat(pub?0x0c4235:accent,.55,.27));part(p,'lamp_rim',brass);part(p,'lamp_glow',light)
-  cyl(p,iron,0,1.59,0,.009,2.68,8)
+  const cord=cyl(p,iron,0,1.59,0,.009,2.68,8);cord.userData.cord=true
   lightSpot(p,0,0,.015,.85,.63,lamp,.46,true)
   lightSpot(p,0,floor+.006-y,0,2.6,2.6,lamp,.19)
  }
@@ -100,8 +102,9 @@ export function buildRoom(root,id,quality,own){
   lightSpot(g,x,y,z+.05,w*1.8,h*3,Number('0x'+color.slice(1)),.13,true)
  }
  // Nearby competition tables are simplified models of the other stations.
+ const stations=[]
  function table(x,z,a,number){
-  const q=group(rig,x,0,z);q.rotation.y=a
+  const q=group(room,x,0,z);q.rotation.y=a
   for(let sx of [-1,1])for(let sz of [-1,1]){
    part(q,'leg_walnut',oak,sx*1.21,floor,sz*.54)
    part(q,'leg_brass',brass,sx*1.21,floor,sz*.54)
@@ -117,11 +120,13 @@ export function buildRoom(root,id,quality,own){
   for(let i=0;i<8;i++)ball(q,mat([0xf3e7ca,0xaf2c16,0x285ba7,0xf9a212][i%4],.06,.22),rand()*2-1,.037,rand()-.5,.037,10)
   shadow(q,0,floor+.007,0,4.5,2.8,.84)
   for(let j of [-1,1])pendant(q,j*.68,0,.93)
-  if(number===1)sign(q,0,-.115,.85,'NEXT   •   02','#efc985',.34,.094)
+  sign(q,0,-.115,.85,'TABLE   '+String(number+1).padStart(2,'0'),'#efc985',.34,.094)
+  batch(q)
+  stations.push(q)
  }
- const tables=[[0,0],[4.45,0],[-4.45,0],[0,3.7],[4.45,3.7],[-4.45,3.7],[3.3,-3.25],[-4.45,-3.55],[0,-4.52]]
- for(let i=1;i<tables.length;i++)table(...tables[i],i===6?-.28:i===7?.28:0,i)
- const back=group(rig,-.63,0,-2.28);back.rotation.y=-.055
+ const tables=[[0,0],[4.45,0],[4.45,3.7],[0,3.7],[-4.45,3.7],[-4.45,0],[-4.45,-3.7],[0,-6.04],[4.45,-3.7]]
+ for(let i=0;i<tables.length;i++)table(...tables[i],0,i)
+ const back=group(bar,-.63,0,-2.28);back.rotation.y=-.055
  if(['pub','sports','casino','club','lodge','beach','suite'].includes(key)){
   box(back,oak,0,-.36,0,4.78,.90,.58)
   box(back,walnut,0,.122,0,4.96,.095,.78)
@@ -175,11 +180,11 @@ export function buildRoom(root,id,quality,own){
   }
  }
  if(key==='pub'||key==='sports'){
-  let darts=group(rig,-3.24,.57,-2.13)
+  let darts=group(bar,-3.24,.57,-2.13)
   box(darts,walnut,0,0,-.095,.9,1.28,.094)
   for(let i=0;i<6;i++)cyl(darts,[iron,brass,iron,leather,iron,leather][i],0,0,i*.007,[.33,.32,.295,.225,.18,.04][i],.03,32).rotation.x=PI/2
   for(let i=0;i<6;i++)rod(darts,walnut,[-.55-i*.064,-1.36,0],[-.52-i*.064,.15,-.12],.012)
-  let juke=group(rig,2.26,floor,-2.19);juke.rotation.y=-.51
+  let juke=group(bar,2.26,floor,-2.19);juke.rotation.y=-.51
   box(juke,oak,0,.421,0,.63,.84,.39)
   cyl(juke,oak,0,.81,0,.316,.39).rotation.x=PI/2
   ring(juke,warm,0,.794,.20,.276,.022).rotation.x=0
@@ -188,7 +193,7 @@ export function buildRoom(root,id,quality,own){
   sign(juke,0,.766,.214,'45 RPM','#61ffbb',.44,.18)
  }
  if(key==='sports'||key==='mall'||key==='neon'){
-  for(let k=-2;k<=2;k++)sign(rig,k*2.57,1.38,-5.97,(key==='sports'?['WOLVES   21','FALCONS   09']:['BYTE CLUB','NORTH','WAVE 8','MIRO','INDIGO'])[key==='sports'?abs(k)%2:k+2],k%2?'#83eeff':'#ff54a1',2.3,.93)
+  for(let k=-2;k<=2;k++)sign(rig,k*2.57,1.38,-7.95,(key==='sports'?['WOLVES   21','FALCONS   09']:['BYTE CLUB','NORTH','WAVE 8','MIRO','INDIGO'])[key==='sports'?abs(k)%2:k+2],k%2?'#83eeff':'#ff54a1',2.3,.93)
  }
  if(key==='club'||key==='lodge'){
   for(let i=0;i<6;i++)for(let j=0;j<4;j++)box(rig,stone,4.5+i*.36,-.618+j*.28,-5.9,.35,.27,.41)
@@ -198,27 +203,34 @@ export function buildRoom(root,id,quality,own){
  }
  if(key==='casino'||key==='suite')for(let u=0;u<36;u++){
   let a=u*2.4,r=.29+.48*rand()
-  cyl(rig,brass,r*cos(a),2.15,3.71+r*sin(a),.008,1.27,6)
-  ball(rig,warm,r*cos(a),1.51+r*.51,3.71+r*sin(a),.063,8)
+  cyl(ceiling,brass,r*cos(a),2.15,3.71+r*sin(a),.008,1.27,6)
+  ball(ceiling,warm,r*cos(a),1.51+r*.51,3.71+r*sin(a),.063,8)
  }
  if(key==='neon'||key==='roof')for(let j=0;j<17;j++){
   box(rig,j%2?warm:flat(0xee37fe),j-8,-.795,0,.008,.005,13)
   box(rig,warm,0,-.792,j-8,16,.005,.008)
  }
  for(let i of [-1,1]){
-  pot(rig,i*2.83,-1.36,.79,key==='beach')
+  pot(bar,i*2.83,-1.36,.79,key==='beach')
   if(pub){
    let q=group(rig,i*2.91,0,1.77)
    cyl(q,walnut,0,-.04,0,.475,.08);cyl(q,iron,0,-.42,0,.085,.73,12)
    stool(q,-.13,-.638);stool(q,.34,.66)
   }
-  for(let j=0;j<(key==='garden'?25:6);j++)pot(rig,i*(6.78+rand()),rand()*10-5,.8+rand()*.76,key==='beach')
+  for(let j=0;j<(key==='garden'?25:6);j++)pot(rig,i*(7.35+rand()*.83),rand()*10-5,.8+rand()*.76,key==='beach')
  }
- shadow(rig,0,floor+.007,0,5.61,3.54,.95)
- for(let i of [-1,1])for(let j of [-1,1])shadow(rig,1.47*i,floor+.012,.66*j,.71,.49,.9)
+ const contact=group(room);shadow(contact,0,floor+.007,0,5.61,3.54,.95)
+ for(let i of [-1,1])for(let j of [-1,1])shadow(contact,1.47*i,floor+.012,.66*j,.71,.49,.9)
  for(let i of [-1,1])lightSpot(rig,2.52*i,floor+.009,-1.31,2.1,3.46,lamp,.21)
- batch(rig)
+ batch(rig);batch(ceiling);batch(bar)
+ room.userData.ceiling=ceiling
+ room.userData.bar=bar
  room.userData.tables=tables
+ room.userData.stations=stations
+ room.userData.contact=contact
+ const cords=[]
+ room.traverse(o=>{if(o.userData.cord)cords.push(o)})
+ room.userData.cords=cords
  return room
 }
 const {abs,cos,sin}=Math

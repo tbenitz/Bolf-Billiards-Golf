@@ -77,7 +77,8 @@ async function start(){
   if(args.has('seed')){
    const num=(k,m,d)=>args.has(k)&&Number.isInteger(+args.get(k))?clamp(+args.get(k),0,m):d
    const seed=args.get('seed').replace(/[^a-zA-Z0-9_-]/g,'').slice(0,32)||newSeed()
-   begin({seed,level:num('level',4,2),venue:num('venue',11,0),len:num('holes',18,9)===18?18:9,arcade:!!num('rules',1,1)},[db.profile])
+   begin({seed,level:num('level',4,2),venue:num('venue',11,0),len:num('holes',18,9)===18?18:9,arcade:!!num('rules',1,1),
+    shuffle:!!num('shuffle',1,0),...(args.has('practice')?{mode:'practice',practice:num('practice',17,0),limit:0}:{})},[db.profile])
   }else if(db.active?.revision===1){g=copy(db.active);setupTurn(false,true)}
   else {g=round({},[db.profile]);setupTurn()}
  }
@@ -190,9 +191,9 @@ async function start(){
  function afterBots(){
   if(g.ended){summary();return}
   setPhase('aim');h=g.holes[g.index];prepareAim();save();hud()
-  showPanel('Through '+g.index+' holes',leader(g.players)+btn('continueAI','Continue to hole '+(g.index+1),'primary wide'),'','',false)
+  showPanel('Through '+g.index+(g.index===1?' hole':' holes'),leader(g.players)+btn('continueAI','Continue to hole '+(g.index+1),'primary wide'),'','',false)
  }
- function advance(){
+ function advance(walked=false){
   if(g.config.mode==='test'){backEditor();return}
   hide()
   let ai=player().ai
@@ -203,7 +204,7 @@ async function start(){
    else afterBots()
    return
   }
-  setupTurn(how==='hole')
+  setupTurn(how==='hole'&&!walked)
   if(player().ai){
    if(ai)setPhase('botAim')
    else botsMenu()
@@ -216,7 +217,7 @@ async function start(){
   const winner=standings(g.players)[0].p.name
   showPanel(g.players[0].out?'Eliminated':c.mode==='practice'?'Practice complete':'Round complete',
    '<div class="result">'+(g.players.length>1?esc(winner)+' wins':relative(score(p)))+'</div>'+
-   (g.players.length>1?leader(g.players):'')+scoreTable(g.players,c.len)+details+
+   (g.players.length>1?leader(g.players):'')+scoreTable(g.players,c.len,g.holes,c.practice)+details+
    '<div class="flex">'+btn('export','Export CSV','secondary')+btn('restart','Replay course','secondary')+btn('quick','New round','primary')+btn('home','Clubhouse','secondary')+'</div>','wide','',false,esc(c.seed))
  }
  function backEditor(){
@@ -244,11 +245,11 @@ async function start(){
   if(a!=='strike')audio.sound('ui')
   if(a==='close'){close();return}
   if(a==='walkNext'){
-   if(!view.walked){toast('Move right to the neighboring table with D, then tap again.');return}
-   advance();return
+   if(!view.walked){toast('Move closer to the marked table, then tap again.');return}
+   advance(true);return
   }
   if(a==='walk'){
-   hide();view.cameraMode(6);hud();toast('Use WASD to reach the table on your right. Press C to skip the walk.');return
+   hide();view.cameraMode(6);hud();toast('Follow the arrow with WASD. Press C to skip the walk.');return
   }
   if(a==='reset'){
    if(g.finished||g.ended||player().ai){toast('Finish the current turn first');return}
@@ -403,6 +404,8 @@ async function start(){
    const rep=phase==='replay'
    view.render(rep?replay.play:g.s,rep?replay.command:cmd,{preview:cfg.preview&&player().preview!==false,follow:cfg.auto,
     replay:rep,fall,strike:hit,hide:rep||g.finished||phase==='fall'||phase==='end'||now<flyEnd-.24},dt,now)
+   let walkButton=$('[data-act=walkNext]')
+   if(walkButton&&walkButton.textContent!==view.walkHint)walkButton.textContent=view.walkHint
    if(cfg.fps)$('#fps').textContent=view.api+' · '+view.fps+' FPS'
    hudEl.dataset.frozen=modal()?'yes':''
   }

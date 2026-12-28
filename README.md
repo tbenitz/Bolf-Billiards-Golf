@@ -6,6 +6,8 @@ A single-player and local multiplayer 3D billiards game. Read the table, plan a 
 
 **GitHub Pages.** The repository root is a ready-to-serve static site. For branch deployment use `main` and `/ (root)`. There is no build step on the host. The game accepts shared links with a seed, rules, level, venue and hole count, for example `?seed=BREAK01&level=2&venue=0&holes=9&rules=1`.
 
+![Opening hole at The Breakroom with two bumpers, a pond and the flagged pocket](assets/opening-table.jpg)
+
 ## Getting started
 
 - Click or drag on the felt to aim. Set power with the slider. Strike with Space or the lime button.
@@ -59,7 +61,7 @@ To edit the model kit install [Bob](https://github.com/Bndrwe/bob), edit `assets
 ## Design and limitations
 
 - Five graphics presets and adaptive resolution are available. Balanced targets modest integrated graphics. WebGPU is preferred on supported hardware with WebGL 2 as a fallback. Add `?webgl` to a hosted URL to force the fallback.
-- The 12 stylized venues share a modular 3D architecture. Only the active table uses full gameplay detail. Other tables use simplified props during exploration. The camera transitions between stations and the next playable layout is loaded into the detailed station.
+- The 12 stylized venues share a modular 3D architecture. Only the active table uses full gameplay detail. Each room has nine physical table locations. Fly or walk between them. The other eight use simplified models. An 18-hole round revisits the room with new layouts on the second circuit.
 - The renderer uses PBR, an analytic HDR light probe, contact shading, optional dynamic shadows and an optional peripheral blur. It approximates room lighting and reflections. It does not implement screen-space reflections, a photographic HDR scan, physically traced caustics or full volumetric lighting.
 - The simulation uses spherical balls and capsule colliders with finite step sizes and speed limits. Ramps and raised surfaces use height profiles. Spin is approximate. Special shots and items intentionally bend the rules. Moving objects can shift during aiming. The guide previews a strike at the sampled time.
 - Validation looks for a conservative clear route and replays shots through the physics engine. A valid trick-shot-only layout may be rejected. The included test samples cover five difficulty levels. Performance on individual Chromebook hardware varies.

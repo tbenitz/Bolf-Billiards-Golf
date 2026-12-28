@@ -91,12 +91,12 @@ export function showPop(title,html,side=''){
 export function row(a,i,t,s='',active=false){
  return btn(a,(typeof i==='string'&&i.startsWith('<')?i:icon(i))+'<div><b>'+t+'</b>'+(s?'<small>'+s+'</small>':'')+'</div>'+icon('right',16),'row'+(active?' selected':''))
 }
-export function scoreTable(players,len){
+export function scoreTable(players,len,holes=null,offset=0){
  let per=Math.min(9,len),result=''
  for(let j=0;j<len;j+=9){
   const line=(name,arr,last='',cls='')=>'<tr class="'+cls+'"><th>'+esc(name)+'</th>'+Array.from({length:per},(_,i)=>'<td>'+(arr[i+j]??'–')+'</td>').join('')+'<th>'+last+'</th></tr>'
-  const par=players[0].card.map(r=>r.par)
-  result+='<div class="scroll"><table>'+line('Hole',Array.from({length:len},(_,i)=>i+1),'Total')+line('Par',par,par.slice(j,j+per).reduce((a,b)=>a+b,0),'par')+players.map(p=>line(p.name,p.card.map(r=>'<span class="'+(r.strokes<r.par?'good':r.strokes>r.par?'bad':'')+'">'+r.strokes+'</span>'),p.card.slice(j,j+per).reduce((n,r)=>n+r.strokes,0))).join('')+'</table></div>'
+  const par=holes?holes.map(h=>h.par):Array.from({length:len},(_,i)=>players.find(p=>p.card[i])?.card[i].par)
+  result+='<div class="scroll"><table>'+line('Hole',Array.from({length:len},(_,i)=>i+1+offset),'Total')+line('Par',par,par.slice(j,j+per).reduce((a,b)=>a+(b||0),0),'par')+players.map(p=>line(p.name,p.card.map(r=>'<span class="'+(r.strokes<r.par?'good':r.strokes>r.par?'bad':'')+'">'+r.strokes+'</span>'),p.card.slice(j,j+per).reduce((n,r)=>n+r.strokes,0))).join('')+'</table></div>'
  }
  return result
 }

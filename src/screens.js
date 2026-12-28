@@ -1,7 +1,7 @@
 import {venues,boosts,difficulty,cueNames,finishes,cloth,qualities,obstacles,shapeNames,frameNames,shots,newSeed,relative,angle,dist,clamp} from './catalog.js'
 import {cameras,cueColors} from './view.js'
 import {copy,entries,preset,score,total,standings} from './match.js'
-import {$,esc,btn,icon,tool,field,select,row,showPanel,showPop,card,token,scoreTable,leader,exportScore,pad} from './ui.js'
+import {$,esc,btn,icon,tool,field,select,row,showPanel,showPop,card,token,scoreTable,leader,exportScore,pad,download} from './ui.js'
 const primary=(a,t)=>btn(a,t,'primary')
 const secondary=(a,t)=>btn(a,t,'secondary')
 const grid=(s,cls='')=>'<div class="grid '+cls+'">'+s+'</div>'
@@ -137,9 +137,9 @@ export function screens(app){
   let g=app.game,p=g.players[g.turn],c=g.config
   const current=g.finished?0:g.count,best=db.history.filter(r=>r.config.seed===c.seed&&r.config.arcade===c.arcade&&r.config.level===c.level).flatMap(r=>r.players.filter(q=>!q.ai).flatMap(q=>q.card.filter(k=>k.n===g.index+1+c.practice&&k.sunk).map(k=>k.strokes)))
   showPanel('Scorecard',grid(card('Total strokes',total(p)+current)+card('Completed',p.card.length+' / '+c.len)+card('To par',relative(score(p)))+card('Best here',best.length?Math.min(...best):'–'),'quad')+
-   scoreTable(g.players,c.len)+(g.players.length===1?note(p.card.map(r=>'#'+r.n+' '+r.result).join(' · ')||'Your results will appear here as you finish each hole.'):leader(g.players))+
+   scoreTable(g.players,c.len,g.holes,c.practice)+(g.players.length===1?note(p.card.map(r=>'#'+r.n+' '+r.result).join(' · ')||'Your results will appear here as you finish each hole.'):leader(g.players))+
    note('Seed '+esc(c.seed)+' · '+difficulty[c.level]+' · '+(c.arcade?'Arcade':'Classic')+' · '+undoRules[c.undo]+' mulligans')+
-   bar(secondary('copy',icon('link',16)+' Share seed')+secondary('export',icon('save',16)+' CSV')+primary('close','Continue')),'wide')
+   bar(secondary('copy',icon('link',16)+(['custom','test'].includes(c.mode)?' Export course':' Share seed'))+secondary('export',icon('save',16)+' CSV')+primary('close','Continue')),'wide')
  }
  function records(){
   let list=db.history.map((r,i)=>({...r,i})).reverse().filter(r=>+r.config.arcade===tab)
@@ -218,8 +218,14 @@ export function screens(app){
    case 'score':scorecard();break
    case 'export':exportScore(g);break
    case 'copy':{
-    const c=g.config,params=new URLSearchParams({seed:c.seed,level:c.level,venue:c.venue,holes:c.len===18?18:9,rules:+c.arcade})
-    let text=location.protocol.startsWith('http')?location.origin+location.pathname+'?'+params:'Seed '+c.seed+' · '+difficulty[c.level]+' · '+venues[c.venue][0]+' · '+(c.arcade?'Arcade':'Classic')
+    const c=g.config
+    if(['custom','test'].includes(c.mode)){
+     download('Cue-Golf-course.json',JSON.stringify({name:c.seed,holes:g.holes,venue:c.venue,cloth:c.cloth}));break
+    }
+    const params=new URLSearchParams({seed:c.seed,level:c.level,venue:c.venue,holes:c.len===18?18:9,rules:+c.arcade})
+    if(c.shuffle)params.set('shuffle','1')
+    if(c.mode==='practice')params.set('practice',c.practice)
+    let text=location.protocol.startsWith('http')?location.origin+location.pathname+'?'+params:'Seed '+c.seed+' · '+difficulty[c.level]+' · '+(c.shuffle?'Mixed':venues[c.venue][0])+' · '+(c.mode==='practice'?'Hole '+(c.practice+1):c.len+' holes')+' · '+(c.arcade?'Arcade':'Classic')
     try{await navigator.clipboard.writeText(text);toast('Copied course · '+c.seed)}
     catch{showPanel('Share course',field('Copy this seed or link','<input readonly value="'+esc(text)+'">'),'','score');$('#panel input').select()}
     break
